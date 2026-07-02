@@ -23,3 +23,22 @@ def make(days: int = 730, seed: int = 42) -> pd.DataFrame:
 
     trend = 100 + 0.01 * t
     daily = 20 * np.sin((hour - 8) / 24 * 2 * np.pi) + 10 * (hour > 17)
+    weekly = -15 * np.isin(dow, [5, 6])             # weekend dip
+    noise = rng.normal(0, 5, n)
+    demand = trend + daily + weekly + noise
+    demand = np.clip(demand, 10, None)
+
+    start = pd.Timestamp("2024-01-01")
+    ts = pd.date_range(start, periods=n, freq="h")
+    return pd.DataFrame({"timestamp": ts, "demand": demand.round(2)})
+
+
+def main() -> None:
+    DATA.mkdir(exist_ok=True)
+    df = make()
+    df.to_csv(DATA / "demand.csv", index=False)
+    print(f"Wrote {len(df)} hourly rows ({len(df)//24} days) -> {DATA/'demand.csv'}")
+
+
+if __name__ == "__main__":
+    main()
