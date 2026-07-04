@@ -38,3 +38,18 @@ def main() -> None:
     X, Y = make_windows(df)
 
     split = int(len(X) * 0.8)
+    Xtr, Xte, Ytr, Yte = X[:split], X[split:], Y[:split], Y[split:]
+
+    # Seasonal-naive: last value 24h ago == last element of the lookback window.
+    naive = np.repeat(Xtr[:, LOOKBACK - 1:LOOKBACK], HORIZON, axis=1)
+    naive_te = np.repeat(Xte[:, LOOKBACK - 1:LOOKBACK], HORIZON, axis=1)
+
+    scaler = StandardScaler().fit(Xtr)
+    mlp = MLPRegressor(hidden_layer_sizes=(128, 64), activation="relu",
+                       alpha=1e-3, max_iter=200, early_stopping=True,
+                       n_iter_no_change=8, random_state=42)
+    mlp.fit(scaler.transform(Xtr), Ytr)
+    pred = mlp.predict(scaler.transform(Xte))
+
+    results = {
+        "seasonal_naive": metrics(Yte, naive_te),
