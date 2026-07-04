@@ -53,3 +53,19 @@ def main() -> None:
 
     results = {
         "seasonal_naive": metrics(Yte, naive_te),
+        "neural_mlp": metrics(Yte, pred),
+    }
+    lift = (1 - results["neural_mlp"]["MAE"] /
+            results["seasonal_naive"]["MAE"]) * 100
+
+    REPORTS.mkdir(exist_ok=True)
+    (REPORTS / "metrics.json").write_text(json.dumps(results, indent=2))
+    _plot(df, Yte, pred, naive_te)
+
+    print(f"Lookback={LOOKBACK}h  Horizon={HORIZON}h  test windows={len(Xte)}")
+    for name, m in results.items():
+        print(f"  {name:16s} MAE={m['MAE']:7.2f}  RMSE={m['RMSE']:7.2f}  "
+              f"MAPE={m['MAPE_pct']:.2f}%")
+    print(f"\nNeural MLP cuts MAE by {lift:.1f}% vs seasonal-naive "
+          f"-> reports/forecast.png")
+
