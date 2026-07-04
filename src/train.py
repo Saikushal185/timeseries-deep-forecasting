@@ -69,3 +69,22 @@ def main() -> None:
     print(f"\nNeural MLP cuts MAE by {lift:.1f}% vs seasonal-naive "
           f"-> reports/forecast.png")
 
+
+def _plot(df, y_true, y_pred, naive) -> None:
+    import matplotlib.pyplot as plt
+
+    i = len(y_true) // 2          # a representative test window
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.plot(y_true[i], label="actual", marker="o", ms=3)
+    ax.plot(y_pred[i], label="neural MLP", marker="x", ms=3)
+    ax.plot(naive[i], label="seasonal-naive", ls="--", alpha=0.7)
+    ax.set_xlabel("Forecast horizon (hours ahead)")
+    ax.set_ylabel("Demand")
+    ax.set_title("24-hour-ahead forecast (sample window)")
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(ROOT / "reports" / "forecast.png", dpi=110)
+
+
+if __name__ == "__main__":
+    main()
