@@ -23,3 +23,22 @@ def main() -> None:
     except ImportError:
         raise SystemExit("PyTorch not installed. `pip install torch` to run the "
                          "LSTM, or use the MLP path: python3 src/train.py")
+
+    df = pd.read_csv(DATA, parse_dates=["timestamp"])
+    y = df["demand"].values.astype("float32")
+    mu, sd = y.mean(), y.std()
+    yn = (y - mu) / sd
+
+    seqs, tgts = [], []
+    for i in range(LOOKBACK, len(yn) - HORIZON):
+        seqs.append(yn[i - LOOKBACK:i])
+        tgts.append(yn[i:i + HORIZON])
+    X = np.array(seqs)[:, :, None]
+    Y = np.array(tgts)
+    split = int(len(X) * 0.8)
+
+    class LSTMForecaster(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.lstm = nn.LSTM(1, 64, batch_first=True)
+            self.head = nn.Linear(64, HORIZON)
