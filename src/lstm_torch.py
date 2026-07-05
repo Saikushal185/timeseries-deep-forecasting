@@ -42,3 +42,29 @@ def main() -> None:
             super().__init__()
             self.lstm = nn.LSTM(1, 64, batch_first=True)
             self.head = nn.Linear(64, HORIZON)
+
+        def forward(self, x):
+            out, _ = self.lstm(x)
+            return self.head(out[:, -1, :])
+
+    model = LSTMForecaster()
+    opt = torch.optim.Adam(model.parameters(), lr=1e-3)
+    lossf = nn.MSELoss()
+    dl = DataLoader(TensorDataset(torch.tensor(X[:split]),
+                                  torch.tensor(Y[:split])),
+                    batch_size=128, shuffle=True)
+    for epoch in range(8):
+        for xb, yb in dl:
+            opt.zero_grad()
+            lossf(model(xb), yb).backward()
+            opt.step()
+
+    model.eval()
+    with torch.no_grad():
+        pred = model(torch.tensor(X[split:])).numpy()
+    mae = np.mean(np.abs((pred - Y[split:]) * sd))
+    print(f"LSTM held-out MAE: {mae:.2f}")
+
+
+if __name__ == "__main__":
+    main()
