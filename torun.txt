@@ -1,0 +1,21 @@
+HOW TO RUN — Time-Series Deep Forecasting
+=========================================
+
+1. Install dependencies:
+       pip install -r requirements.txt
+
+2. Generate the synthetic hourly demand series (~2 years):
+       python3 src/generate_data.py
+
+3. Train + backtest the neural forecaster vs. seasonal-naive:
+       python3 src/train.py
+
+4. (Optional) Train the LSTM forecaster — requires PyTorch:
+       pip install torch
+       python3 src/lstm_torch.py
+
+Outputs:
+   reports/forecast.png   — sample 24h-ahead forecast vs actual + baseline
+   reports/metrics.json   — MAE / RMSE / MAPE per model
+
+Or just run everything:  ./run.sh
