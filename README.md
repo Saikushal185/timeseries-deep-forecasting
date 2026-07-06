@@ -28,3 +28,33 @@ Neural MLP cuts MAE by 74.0% vs seasonal-naive -> reports/forecast.png
 
 The neural model cuts MAE by **~74%** versus seasonal-naive by learning the
 interaction between recent load and the calendar position of the forecast
+origin. `reports/forecast.png` overlays a sample 24-hour forecast against the
+actual curve and the baseline.
+
+## Models
+
+| Model | Where | Notes |
+|---|---|---|
+| Seasonal-naive | `src/train.py` | forecast = demand 24h ago; the baseline to beat |
+| Neural MLP | `src/train.py` | multi-output regressor, runs without a GPU |
+| LSTM | `src/lstm_torch.py` | sequence encoder + linear head; needs `torch` |
+
+## Project structure
+```
+timeseries-deep-forecasting/
+├── data/demand.csv         # generated hourly series
+├── src/
+│   ├── generate_data.py    # multi-seasonal synthetic demand
+│   ├── features.py         # windowing + cyclical calendar features
+│   ├── train.py            # MLP forecaster, backtest, metrics, plot
+│   └── lstm_torch.py       # optional PyTorch LSTM
+├── reports/                # forecast.png, metrics.json
+├── requirements.txt
+├── torun.txt
+└── license.md
+```
+
+## Run it
+```bash
+./run.sh        # or see torun.txt
+```
